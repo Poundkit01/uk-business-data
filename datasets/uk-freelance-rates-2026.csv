@@ -1,0 +1,31 @@
+profession,specialism,experience_level,hourly_rate_min,hourly_rate_max,daily_rate_min,daily_rate_max,currency,market_scope,last_reviewed
+Software Developer,Full-stack applications,Junior,30,45,240,350,GBP,UK,2026-08
+Software Developer,Full-stack applications,Mid,45,70,350,525,GBP,UK,2026-08
+Software Developer,Full-stack applications,Senior,70,110,525,800,GBP,UK,2026-08
+Web Developer,Marketing and ecommerce websites,Junior,25,40,200,300,GBP,UK,2026-08
+Web Developer,Marketing and ecommerce websites,Mid,40,65,300,475,GBP,UK,2026-08
+Web Developer,Marketing and ecommerce websites,Senior,65,95,475,700,GBP,UK,2026-08
+Data Analyst,Business intelligence and reporting,Junior,30,45,225,325,GBP,UK,2026-08
+Data Analyst,Business intelligence and reporting,Mid,45,65,325,475,GBP,UK,2026-08
+Data Analyst,Business intelligence and reporting,Senior,65,95,475,700,GBP,UK,2026-08
+UX Designer,Product research and interaction design,Junior,30,45,225,325,GBP,UK,2026-08
+UX Designer,Product research and interaction design,Mid,45,70,325,525,GBP,UK,2026-08
+UX Designer,Product research and interaction design,Senior,70,100,525,750,GBP,UK,2026-08
+Graphic Designer,Brand identity and marketing design,Junior,25,40,190,300,GBP,UK,2026-08
+Graphic Designer,Brand identity and marketing design,Mid,40,60,300,450,GBP,UK,2026-08
+Graphic Designer,Brand identity and marketing design,Senior,60,85,450,625,GBP,UK,2026-08
+Copywriter,Web and conversion copy,Junior,25,40,180,280,GBP,UK,2026-08
+Copywriter,Web and conversion copy,Mid,40,65,280,450,GBP,UK,2026-08
+Copywriter,Web and conversion copy,Senior,65,100,450,700,GBP,UK,2026-08
+Photographer,Commercial and brand photography,Junior,35,60,250,450,GBP,UK,2026-08
+Photographer,Commercial and brand photography,Mid,60,90,450,700,GBP,UK,2026-08
+Photographer,Commercial and brand photography,Senior,90,140,700,1050,GBP,UK,2026-08
+Video Editor,Marketing and social video,Junior,25,40,190,300,GBP,UK,2026-08
+Video Editor,Marketing and social video,Mid,40,65,300,475,GBP,UK,2026-08
+Video Editor,Marketing and social video,Senior,65,95,475,700,GBP,UK,2026-08
+Marketing Consultant,Growth strategy and campaigns,Junior,35,50,250,375,GBP,UK,2026-08
+Marketing Consultant,Growth strategy and campaigns,Mid,50,80,375,600,GBP,UK,2026-08
+Marketing Consultant,Growth strategy and campaigns,Senior,80,125,600,900,GBP,UK,2026-08
+Business Consultant,Strategy and operations,Junior,40,60,300,450,GBP,UK,2026-08
+Business Consultant,Strategy and operations,Mid,60,95,450,700,GBP,UK,2026-08
+Business Consultant,Strategy and operations,Senior,95,150,700,1100,GBP,UK,2026-08

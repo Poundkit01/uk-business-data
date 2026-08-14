@@ -1,0 +1,26 @@
+name: Validate datasets
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate CSV format
+        run: python3 scripts/validate_data.py csv
+
+      - name: Validate JSON format
+        run: python3 scripts/validate_data.py json
+
+      - name: Validate cross-format consistency and repository structure
+        run: python3 scripts/validate_data.py all
