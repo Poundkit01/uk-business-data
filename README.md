@@ -23,7 +23,19 @@ The initial release contains 30 records. All rates use GBP, the market scope is 
 
 These are editorial benchmark ranges for planning and comparison. They are not official statistics, survey estimates, or guaranteed market prices.
 
-## Dataset schema
+### UK Invoice Payment Terms Dataset 2026
+
+Planning benchmark ranges for invoice timing, payment windows, and upfront percentages across 12 UK freelance and small-business client scenarios.
+
+- [CSV dataset](datasets/uk-invoice-payment-terms-2026.csv)
+- [JSON dataset](datasets/uk-invoice-payment-terms-2026.json)
+- [Methodology and limitations](methodology/invoice-payment-terms-methodology.md)
+
+Each record represents a client context and engagement pattern. The ranges are editorial planning scenarios, not official statistics, observed market frequencies, survey estimates, or guaranteed payment terms.
+
+## Dataset schemas
+
+### Freelance rates schema
 
 | Field | Description |
 | --- | --- |
@@ -39,6 +51,24 @@ These are editorial benchmark ranges for planning and comparison. They are not o
 | `last_reviewed` | Review month in `YYYY-MM` format |
 
 Each record represents one profession, specialism, and experience-level combination.
+
+### Invoice payment terms schema
+
+| Field | Description |
+| --- | --- |
+| `client_context` | Broad type of client relationship or buying context |
+| `engagement_pattern` | Representative shape of the work |
+| `invoice_timing` | Descriptive point at which invoices are issued |
+| `payment_days_min` | Lower planning benchmark for calendar days to payment |
+| `payment_days_max` | Upper planning benchmark for calendar days to payment |
+| `upfront_percentage_min` | Lower percentage requested before or at the start of work |
+| `upfront_percentage_max` | Upper percentage requested before or at the start of work |
+| `currency` | Currency context (`GBP`) |
+| `market_scope` | Geographic market (`UK`) |
+| `last_reviewed` | Review month in `YYYY-MM` format |
+| `notes` | Practical context for interpreting the scenario |
+
+Each record represents one client-context and engagement-pattern combination.
 
 ## How to use the data
 
@@ -69,7 +99,9 @@ Do not treat the top or bottom of a range as a quote or pricing recommendation. 
 
 The benchmark methodology documents the dataset's purpose, construction, assumptions, and limitations. It also explains how experience, specialisation, client type, location, and project complexity can change freelance pricing.
 
-The CSV and JSON representations are validated against the same schema and checked for matching records in continuous integration.
+The invoice payment terms methodology explains how project shape, relationship history, client administration, invoicing triggers, and credit exposure affect practical payment-term decisions.
+
+Both datasets' CSV and JSON representations are validated against their respective schemas and checked for matching records in continuous integration.
 
 ## Related tools
 

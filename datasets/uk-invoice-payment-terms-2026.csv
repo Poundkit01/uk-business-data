@@ -1,0 +1,13 @@
+client_context,engagement_pattern,invoice_timing,payment_days_min,payment_days_max,upfront_percentage_min,upfront_percentage_max,currency,market_scope,last_reviewed,notes
+Individual or consumer,One-off service,Before work or on completion,0,7,25,50,GBP,UK,2026-08,Use written scope and cancellation terms
+Startup,Short project,Milestone or on completion,7,14,25,50,GBP,UK,2026-08,Tie invoices to clear deliverables
+Micro business,One-off project,Deposit then final invoice,7,30,25,50,GBP,UK,2026-08,Confirm the final payment trigger in writing
+Micro business,Recurring service,Monthly in advance,0,7,100,100,GBP,UK,2026-08,Define included work and overage charges
+Small business,One-off project,Milestone billing,14,30,25,50,GBP,UK,2026-08,Match milestones to meaningful delivery stages
+Small business,Recurring service,Monthly in arrears,14,30,0,0,GBP,UK,2026-08,Set a recurring invoice date and service period
+Agency,Subcontracted delivery,Monthly in arrears,30,45,0,0,GBP,UK,2026-08,Check approval and timesheet requirements
+Medium-sized business,Project or consultancy,Milestone or monthly,30,45,0,25,GBP,UK,2026-08,Allow for purchase order and approval workflows
+Large enterprise,Approved supplier engagement,After acceptance or month end,30,60,0,0,GBP,UK,2026-08,Confirm procurement onboarding before starting
+Retainer client,Ongoing reserved capacity,Monthly in advance,0,7,100,100,GBP,UK,2026-08,State rollover cancellation and unused-capacity terms
+New client,High-value project,Deposit then milestones,7,14,30,50,GBP,UK,2026-08,Use staged payments to manage credit exposure
+Established client,Repeat project,Milestone or completion,14,30,0,25,GBP,UK,2026-08,Review terms when scope or order value changes

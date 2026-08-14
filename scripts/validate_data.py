@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Validate the UK Freelance Rates Dataset 2026 and repository structure."""
+"""Validate PoundKit's UK business datasets and repository structure."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = ROOT / "datasets" / "uk-freelance-rates-2026.csv"
 JSON_PATH = ROOT / "datasets" / "uk-freelance-rates-2026.json"
+INVOICE_CSV_PATH = ROOT / "datasets" / "uk-invoice-payment-terms-2026.csv"
+INVOICE_JSON_PATH = ROOT / "datasets" / "uk-invoice-payment-terms-2026.json"
 
 COLUMNS = [
     "profession",
@@ -47,6 +49,39 @@ PROFESSIONS = {
     "Marketing Consultant": "Growth strategy and campaigns",
     "Business Consultant": "Strategy and operations",
 }
+INVOICE_COLUMNS = [
+    "client_context",
+    "engagement_pattern",
+    "invoice_timing",
+    "payment_days_min",
+    "payment_days_max",
+    "upfront_percentage_min",
+    "upfront_percentage_max",
+    "currency",
+    "market_scope",
+    "last_reviewed",
+    "notes",
+]
+INVOICE_INTEGER_FIELDS = [
+    "payment_days_min",
+    "payment_days_max",
+    "upfront_percentage_min",
+    "upfront_percentage_max",
+]
+INVOICE_SCENARIOS = {
+    ("Individual or consumer", "One-off service"),
+    ("Startup", "Short project"),
+    ("Micro business", "One-off project"),
+    ("Micro business", "Recurring service"),
+    ("Small business", "One-off project"),
+    ("Small business", "Recurring service"),
+    ("Agency", "Subcontracted delivery"),
+    ("Medium-sized business", "Project or consultancy"),
+    ("Large enterprise", "Approved supplier engagement"),
+    ("Retainer client", "Ongoing reserved capacity"),
+    ("New client", "High-value project"),
+    ("Established client", "Repeat project"),
+}
 REQUIRED_FILES = [
     ".github/workflows/validate.yml",
     "CONTRIBUTING.md",
@@ -55,7 +90,10 @@ REQUIRED_FILES = [
     "SECURITY.md",
     "datasets/uk-freelance-rates-2026.csv",
     "datasets/uk-freelance-rates-2026.json",
+    "datasets/uk-invoice-payment-terms-2026.csv",
+    "datasets/uk-invoice-payment-terms-2026.json",
     "methodology/freelance-rates-methodology.md",
+    "methodology/invoice-payment-terms-methodology.md",
     "scripts/validate_data.py",
 ]
 REQUIRED_README_LINKS = [
@@ -186,6 +224,114 @@ def validate_json() -> list[dict[str, Any]]:
     return validate_collection(document["records"], "JSON")
 
 
+def normalise_invoice_record(record: dict[str, Any], source: str) -> dict[str, Any]:
+    if list(record.keys()) != INVOICE_COLUMNS:
+        fail(f"{source}: expected columns {INVOICE_COLUMNS}, got {list(record.keys())}")
+
+    normalised = dict(record)
+    text_fields = [
+        "client_context",
+        "engagement_pattern",
+        "invoice_timing",
+        "currency",
+        "market_scope",
+        "last_reviewed",
+        "notes",
+    ]
+    for field in text_fields:
+        value = normalised[field]
+        if not isinstance(value, str) or not value.strip():
+            fail(f"{source}: {field} must be a non-empty string")
+        normalised[field] = value.strip()
+
+    for field in INVOICE_INTEGER_FIELDS:
+        value = normalised[field]
+        if isinstance(value, bool):
+            fail(f"{source}: {field} must be an integer")
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            fail(f"{source}: {field} must be an integer")
+        if str(value).strip() != str(parsed) and not isinstance(value, int):
+            fail(f"{source}: {field} must use a whole-number value")
+        normalised[field] = parsed
+
+    if not 0 <= normalised["payment_days_min"] <= 60:
+        fail(f"{source}: payment_days_min must be between 0 and 60")
+    if not 0 <= normalised["payment_days_max"] <= 60:
+        fail(f"{source}: payment_days_max must be between 0 and 60")
+    if normalised["payment_days_min"] > normalised["payment_days_max"]:
+        fail(f"{source}: payment-day minimum exceeds maximum")
+    if not 0 <= normalised["upfront_percentage_min"] <= 100:
+        fail(f"{source}: upfront_percentage_min must be between 0 and 100")
+    if not 0 <= normalised["upfront_percentage_max"] <= 100:
+        fail(f"{source}: upfront_percentage_max must be between 0 and 100")
+    if normalised["upfront_percentage_min"] > normalised["upfront_percentage_max"]:
+        fail(f"{source}: upfront-percentage minimum exceeds maximum")
+    if normalised["currency"] != "GBP":
+        fail(f"{source}: currency must be GBP")
+    if normalised["market_scope"] != "UK":
+        fail(f"{source}: market_scope must be UK")
+    if normalised["last_reviewed"] != "2026-08":
+        fail(f"{source}: last_reviewed must be 2026-08 for this release")
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", normalised["last_reviewed"]):
+        fail(f"{source}: last_reviewed must use YYYY-MM format")
+
+    return normalised
+
+
+def validate_invoice_collection(records: list[dict[str, Any]], source: str) -> list[dict[str, Any]]:
+    if len(records) != len(INVOICE_SCENARIOS):
+        fail(f"{source}: expected {len(INVOICE_SCENARIOS)} records, got {len(records)}")
+
+    normalised = [
+        normalise_invoice_record(record, f"{source} row {index}")
+        for index, record in enumerate(records, start=1)
+    ]
+    keys = [(record["client_context"], record["engagement_pattern"]) for record in normalised]
+    if len(keys) != len(set(keys)):
+        fail(f"{source}: duplicate client-context/engagement-pattern records")
+    if set(keys) != INVOICE_SCENARIOS:
+        fail(f"{source}: missing or unexpected invoice payment-term scenarios")
+
+    return normalised
+
+
+def validate_invoice_csv() -> list[dict[str, Any]]:
+    with INVOICE_CSV_PATH.open(newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        if reader.fieldnames != INVOICE_COLUMNS:
+            fail(f"Invoice CSV: expected header {INVOICE_COLUMNS}, got {reader.fieldnames}")
+        records = list(reader)
+    return validate_invoice_collection(records, "Invoice CSV")
+
+
+def validate_invoice_json() -> list[dict[str, Any]]:
+    with INVOICE_JSON_PATH.open(encoding="utf-8") as file:
+        document = json.load(file)
+
+    if not isinstance(document, dict):
+        fail("Invoice JSON: root must be an object")
+    expected_metadata = {
+        "name": "UK Invoice Payment Terms Dataset 2026",
+        "currency": "GBP",
+        "market_scope": "UK",
+        "last_reviewed": "2026-08",
+        "disclaimer": "These are planning benchmarks, not official statistics or guaranteed payment terms.",
+    }
+    for key, expected_value in expected_metadata.items():
+        if document.get(key) != expected_value:
+            fail(f"Invoice JSON: {key} must be {expected_value!r}")
+    if document.get("version") != "2026.08":
+        fail("Invoice JSON: version must be 2026.08")
+    if not isinstance(document.get("description"), str) or not document["description"].strip():
+        fail("Invoice JSON: description must be a non-empty string")
+    if not isinstance(document.get("records"), list):
+        fail("Invoice JSON: records must be an array")
+
+    return validate_invoice_collection(document["records"], "Invoice JSON")
+
+
 def validate_repository() -> None:
     missing = [relative_path for relative_path in REQUIRED_FILES if not (ROOT / relative_path).is_file()]
     if missing:
@@ -203,24 +349,42 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.check == "csv":
-        records = validate_csv()
-        print(f"CSV validation passed: {len(records)} records")
+        freelance_records = validate_csv()
+        invoice_records = validate_invoice_csv()
+        print(
+            "CSV validation passed: "
+            f"{len(freelance_records)} freelance-rate records and "
+            f"{len(invoice_records)} invoice payment-term records"
+        )
         return
     if args.check == "json":
-        records = validate_json()
-        print(f"JSON validation passed: {len(records)} records")
+        freelance_records = validate_json()
+        invoice_records = validate_invoice_json()
+        print(
+            "JSON validation passed: "
+            f"{len(freelance_records)} freelance-rate records and "
+            f"{len(invoice_records)} invoice payment-term records"
+        )
         return
     if args.check == "repository":
         validate_repository()
         print("Repository structure and README link validation passed")
         return
 
-    csv_records = validate_csv()
-    json_records = validate_json()
+    freelance_csv_records = validate_csv()
+    freelance_json_records = validate_json()
+    invoice_csv_records = validate_invoice_csv()
+    invoice_json_records = validate_invoice_json()
     validate_repository()
-    if csv_records != json_records:
-        fail("CSV and JSON records do not match exactly")
-    print(f"All validations passed: {len(csv_records)} matching records")
+    if freelance_csv_records != freelance_json_records:
+        fail("Freelance-rate CSV and JSON records do not match exactly")
+    if invoice_csv_records != invoice_json_records:
+        fail("Invoice payment-term CSV and JSON records do not match exactly")
+    print(
+        "All validations passed: "
+        f"{len(freelance_csv_records)} matching freelance-rate records and "
+        f"{len(invoice_csv_records)} matching invoice payment-term records"
+    )
 
 
 if __name__ == "__main__":
